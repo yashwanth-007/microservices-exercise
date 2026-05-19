@@ -1,0 +1,95 @@
+HEAD
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+### IntelliJ IDEA ###
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+.kotlin
+
+### Eclipse ###
+666fc6e0c3b73f7e76208c598780932943cf942b
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+HEAD
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+666fc6e0c3b73f7e76208c598780932943cf942b
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+HEAD
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+666fc6e0c3b73f7e76208c598780932943cf942b
+
+### VS Code ###
+.vscode/
+
+HEAD
+# Compiled Java class files
+*.class
+
+# Build folders
+target/
+build/
+out/
+
+# IntelliJ IDEA files
+.idea/
+*.iml
+
+# Log files
+*.log
+
+# System files
+.DS_Store
+
+
+
+### Mac OS ###
+.DS_Store
+
+# Ignore IntelliJ IDEA files
+.idea/
+*.iml
+out/
+gen/
+
+# Ignore Compiled Java files
+*.class
+*.jar
+*.war
+
+# Ignore Build Tool folders
+target/
+.gradle/
+build/
+
+# Ignore Mac System files
+.DS_Store
+666fc6e0c3b73f7e76208c598780932943cf942b
