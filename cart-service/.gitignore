@@ -1,120 +1,39 @@
-HEAD
-
-HEAD
- dca6e959d4d228e3b1a10eadbd9767bebd7bb523
-HELP.md
+# Maven
 target/
 .mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
 
-### STS ###
-HEAD
-
-### IntelliJ IDEA ###
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-.kotlin
-
-### Eclipse ###
-666fc6e0c3b73f7e76208c598780932943cf942b
->>>>>>> dca6e959d4d228e3b1a10eadbd9767bebd7bb523
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-HEAD
-
-HEAD
-dca6e959d4d228e3b1a10eadbd9767bebd7bb523
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-HEAD
-
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-666fc6e0c3b73f7e76208c598780932943cf942b
-
-dca6e959d4d228e3b1a10eadbd9767bebd7bb523
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-HEAD
-
-HEAD
-dca6e959d4d228e3b1a10eadbd9767bebd7bb523
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
- HEAD
-### VS Code ###
-.vscode/
-
-
-666fc6e0c3b73f7e76208c598780932943cf942b
-
-### VS Code ###
-.vscode/
-
-HEAD
-dca6e959d4d228e3b1a10eadbd9767bebd7bb523
-# Compiled Java class files
-*.class
-
-# Build folders
-target/
-build/
-out/
-
-# IntelliJ IDEA files
-.idea/
-*.iml
-
-# Log files
-*.log
-
-# System files
-.DS_Store
-HEAD
-
-
-
-
-
-### Mac OS ###
-.DS_Store
-
-# Ignore IntelliJ IDEA files
-.idea/
-*.iml
-out/
-gen/
-
-# Ignore Compiled Java files
+# Java build outputs
 *.class
 *.jar
 *.war
-
-# Ignore Build Tool folders
-target/
-.gradle/
 build/
+out/
+bin/
 
-# Ignore Mac System files
+# IDE files
+.idea/
+*.iws
+*.iml
+*.ipr
+.classpath
+.project
+.settings/
+.apt_generated/
+.factorypath
+.springBeans
+.sts4-cache/
+.vscode/
+
+# OS and logs
 .DS_Store
-666fc6e0c3b73f7e76208c598780932943cf942b
-dca6e959d4d228e3b1a10eadbd9767bebd7bb523
+*.log
+
+# Keep nested build folders that are intentionally part of source trees.
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
+!**/src/main/**/out/
+!**/src/test/**/out/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
