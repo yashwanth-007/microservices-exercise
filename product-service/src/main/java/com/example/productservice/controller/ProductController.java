@@ -4,6 +4,7 @@ import com.example.productservice.entity.Product;
 import com.example.productservice.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,6 +40,24 @@ public class ProductController {
         log.info("GET /api/products");
         return ResponseEntity.ok(productService.getAllProducts());
     }
+
+    @GetMapping("/paginated")
+    public ResponseEntity<Page<Product>> getProductsPaginated(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy) {
+        log.info("GET /api/products/paginated - page={}, size={}, sortBy={}", page, size, sortBy);
+        return ResponseEntity.ok(productService.getProductsPaginated(page, size, sortBy));
+    }
+
+    // GET /api/products/filter?minPrice=500
+    @GetMapping("/filter")
+    public ResponseEntity<List<Product>> getProductsAbovePrice(
+            @RequestParam Double minPrice) {
+        log.info("GET /api/products/filter?minPrice={}", minPrice);
+        return ResponseEntity.ok(productService.getProductsAbovePrice(minPrice));
+    }
+
 
     // PUT /api/products/{id}
     @PutMapping("/{id}")
