@@ -58,6 +58,20 @@ public class ProductController {
         return ResponseEntity.ok(productService.getProductsAbovePrice(minPrice));
     }
 
+    // GET /api/products/native/low-stock?threshold=10
+    @GetMapping("/native/low-stock")
+    public ResponseEntity<List<Product>> getLowStockProducts(
+            @RequestParam Integer threshold) {
+        log.info("GET /api/products/native/low-stock?threshold={}", threshold);
+        return ResponseEntity.ok(productService.getLowStockProducts(threshold));
+    }
+
+
+    @GetMapping("/filter-native")
+    public List<Product> getProductsAbovePriceNative(@RequestParam Double minPrice) {
+        return productService.getProductsAbovePriceNative(minPrice);
+    }
+
 
     // PUT /api/products/{id}
     @PutMapping("/{id}")

@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -55,22 +56,34 @@ public class ProductServiceImpl implements ProductService {
         productRepository.deleteById(id);
     }
 
-
     @Override
     public Page<Product> getProductsPaginated(int page, int size, String sortBy) {
-        log.info("Fetching paginated products - page: {}, size: {}, sortBy: {}", page, size, sortBy);
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(sortBy).ascending());
-        return productRepository.findAll(pageRequest);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).ascending());
+        return productRepository.findAll(pageable);
     }
 
     @Override
-    public List<Product> getProductsAbovePrice(Double price) {
+    public List<Product> getProductsAbovePrice(Double price) { // Ensure capital D 'Double'
         log.info("Fetching products with price above: {}", price);
         return productRepository.findAll()
                 .stream()
-                .filter(p -> p.getPrice() > price)
+                .filter(p -> p.getPrice() != null && p.getPrice() > price)
                 .sorted(Comparator.comparingDouble(Product::getPrice))
                 .collect(Collectors.toList());
+    }
+
+
+
+    @Override
+    public List<Product> getProductsAbovePriceNative(Double minPrice) {
+        log.info("Native query - fetching products above price: {}", minPrice);
+        return productRepository.findProductsAbovePrice(minPrice);
+    }
+
+    @Override
+    public List<Product> getLowStockProducts(Integer threshold) {
+        log.info("Native query - fetching products with stock below: {}", threshold);
+        return productRepository.findLowStockProducts(threshold);
     }
 
 
