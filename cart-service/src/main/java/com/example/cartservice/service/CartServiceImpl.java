@@ -1,5 +1,7 @@
 package com.example.cartservice.service;
 
+import com.example.cartservice.client.ProductServiceClient;
+import com.example.cartservice.dto.ProductResponseDto;
 import com.example.cartservice.entity.Cart;
 import com.example.cartservice.entity.CartItem;
 import com.example.cartservice.repository.CartItemRepository;
@@ -13,10 +15,11 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class CartServiceImpl implements CartService {
+public abstract class CartServiceImpl implements CartService {
 
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
+    private final ProductServiceClient productServiceClient;
 
     @Override
     public Cart createCart(Integer userId) {
@@ -40,6 +43,19 @@ public class CartServiceImpl implements CartService {
 
         // Verify cart exists
         getCartById(cartId);
+
+        ProductResponseDto product = productServiceClient.getProductById(productId);
+
+        if (product.getStock() < quantity) {
+            log.error("Insufficient stock for productId: {}. Available: {}, Requested: {}",
+                    productId, product.getStock(), quantity);
+            throw new RuntimeException(
+                    "Insufficient stock. Available: " + product.getStock() +
+                            ", Requested: " + quantity);
+        }
+
+        log.info("Stock validated for product: {} — proceeding to add item", product.getName());
+
 
         CartItem item = CartItem.builder()
                 .cartId(cartId)

@@ -1,5 +1,6 @@
 package com.example.cartservice.controller;
 
+import com.example.cartservice.dto.ProductResponseDto;
 import com.example.cartservice.entity.Cart;
 import com.example.cartservice.entity.CartItem;
 import com.example.cartservice.service.CartService;
@@ -51,4 +52,12 @@ public class CartController {
         log.info("GET /api/carts/{}/items", cartId);
         return ResponseEntity.ok(cartService.getItemsByCartId(cartId));
     }
+
+    @GetMapping("/products/{productId}")
+    public ResponseEntity<ProductResponseDto> getProductDetails(
+            @PathVariable Integer productId) {
+        log.info("GET /api/carts/products/{}", productId);
+        return ResponseEntity.ok(cartService.getProductDetails(productId));
+    }
+
 }
