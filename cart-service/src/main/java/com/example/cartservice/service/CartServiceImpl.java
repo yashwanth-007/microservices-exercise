@@ -1,9 +1,11 @@
 package com.example.cartservice.service;
 
 import com.example.cartservice.client.ProductServiceClient;
+import com.example.cartservice.dto.CartEvent;
 import com.example.cartservice.dto.ProductResponseDto;
 import com.example.cartservice.entity.Cart;
 import com.example.cartservice.entity.CartItem;
+import com.example.cartservice.kafka.CartEventProducer;
 import com.example.cartservice.repository.CartItemRepository;
 import com.example.cartservice.repository.CartRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,11 +17,12 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public abstract class CartServiceImpl implements CartService {
+public class CartServiceImpl implements CartService {
 
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
     private final ProductServiceClient productServiceClient;
+    private final CartEventProducer cartEventProducer;
 
     @Override
     public Cart createCart(Integer userId) {
@@ -62,12 +65,29 @@ public abstract class CartServiceImpl implements CartService {
                 .productId(productId)
                 .quantity(quantity)
                 .build();
-        return cartItemRepository.save(item);
+        CartItem saved = cartItemRepository.save(item);
+
+        CartEvent event = CartEvent.builder()
+                .cartId(cartId)
+                .productId(productId)
+                .quantity(quantity)
+                .eventType("ITEM_ADDED")
+                .build();
+        cartEventProducer.publishCartEvent(event);
+
+        return saved;
+
     }
 
     @Override
     public List<CartItem> getItemsByCartId(Integer cartId) {
         log.info("Fetching items for cartId: {}", cartId);
         return cartItemRepository.findByCartId(cartId);
+    }
+
+    @Override
+    public ProductResponseDto getProductDetails(Integer productId) {
+        log.info("Fetching product details for productId: {}", productId);
+        return productServiceClient.getProductById(productId);
     }
 }

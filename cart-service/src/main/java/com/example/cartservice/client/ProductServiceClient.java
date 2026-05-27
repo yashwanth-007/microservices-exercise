@@ -12,12 +12,12 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 @Slf4j
 public class ProductServiceClient {
 
-    private final WebClient productServiceClient;
+    private final WebClient webClient;
 
     public ProductResponseDto getProductById(Integer productId) {
         log.info("Calling product-service for productId: {}", productId);
         try {
-            return productServiceClient
+            return webClient
                     .get()
                     .uri("/api/products/{id}", productId)
                     .retrieve()
