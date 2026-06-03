@@ -14,4 +14,7 @@ public interface CartService {
 
     ProductResponseDto getProductDetails(Integer productId);
 
+    CartItem addItemToCartAsync(Integer cartId, Integer productId, Integer quantity)
+            throws Exception;
+
 }

@@ -60,4 +60,21 @@ public class CartController {
         return ResponseEntity.ok(cartService.getProductDetails(productId));
     }
 
+    // POST /api/carts/{cartId}/items/async
+    @PostMapping("/{cartId}/items/async")
+    public ResponseEntity<CartItem> addItemToCartAsync(
+            @PathVariable Integer cartId,
+            @RequestParam Integer productId,
+            @RequestParam Integer quantity) {
+        log.info("POST /api/carts/{}/items/async - productId={}, quantity={}",
+                cartId, productId, quantity);
+        try {
+            CartItem saved = cartService.addItemToCartAsync(cartId, productId, quantity);
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (Exception e) {
+            log.error("Async cart item addition failed: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+    }
+
 }

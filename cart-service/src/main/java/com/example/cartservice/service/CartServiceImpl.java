@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
@@ -90,4 +91,63 @@ public class CartServiceImpl implements CartService {
         log.info("Fetching product details for productId: {}", productId);
         return productServiceClient.getProductById(productId);
     }
+
+    @Override
+    public CartItem addItemToCartAsync(Integer cartId, Integer productId, Integer quantity)
+            throws Exception {
+
+        log.info("Starting async cart item addition — cartId: {}, productId: {}, quantity: {}",
+                cartId, productId, quantity);
+
+        // Verify cart exists (quick local DB check — no need to async this)
+        getCartById(cartId);
+
+        // Launch both tasks in parallel
+        CompletableFuture<ProductResponseDto> productFuture =
+                productServiceClient.getProductByIdAsync(productId);
+
+        CompletableFuture<Boolean> stockFuture = productFuture.thenApplyAsync(product -> {
+            log.info("Validating stock for productId: {} — thread: {}",
+                    productId, Thread.currentThread().getName());
+            return product.getStock() >= quantity;
+        });
+
+        // Wait for both to complete
+        CompletableFuture.allOf(productFuture, stockFuture).join();
+
+        // Extract results
+        ProductResponseDto product = productFuture.get();
+        Boolean stockAvailable = stockFuture.get();
+
+        log.info("Async tasks complete — product: {}, stockAvailable: {}",
+                product.getName(), stockAvailable);
+
+        if (!stockAvailable) {
+            log.error("Insufficient stock — available: {}, requested: {}",
+                    product.getStock(), quantity);
+            throw new RuntimeException(
+                    "Insufficient stock. Available: " + product.getStock() +
+                            ", Requested: " + quantity);
+        }
+
+        // Save cart item
+        CartItem item = CartItem.builder()
+                .cartId(cartId)
+                .productId(productId)
+                .quantity(quantity)
+                .build();
+        CartItem saved = cartItemRepository.save(item);
+
+        // Publish Kafka event
+        CartEvent event = CartEvent.builder()
+                .cartId(cartId)
+                .productId(productId)
+                .quantity(quantity)
+                .eventType("ITEM_ADDED")
+                .build();
+        cartEventProducer.publishCartEvent(event);
+
+        return saved;
+    }
+
 }
