@@ -50,9 +50,6 @@ public class ProductServiceImpl implements ProductService {
         existing.setPrice(product.getPrice());
         existing.setStock(product.getStock());
         return productRepository.save(existing);
-        Product existing = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Product not found with id: " + id));
     }
 
     @Override
