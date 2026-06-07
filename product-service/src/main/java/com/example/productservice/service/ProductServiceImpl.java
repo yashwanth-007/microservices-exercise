@@ -9,6 +9,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import com.example.productservice.exception.ResourceNotFoundException;
+
 
 import java.util.Comparator;
 import java.util.List;
@@ -48,11 +50,18 @@ public class ProductServiceImpl implements ProductService {
         existing.setPrice(product.getPrice());
         existing.setStock(product.getStock());
         return productRepository.save(existing);
+        Product existing = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Product not found with id: " + id));
     }
 
     @Override
     public void deleteProduct(Integer id) {
         log.info("Deleting product with id: {}", id);
+        if (!productRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Product not found with id: " + id);
+        }
+        productRepository.deleteById(id);
         productRepository.deleteById(id);
     }
 
@@ -85,6 +94,8 @@ public class ProductServiceImpl implements ProductService {
         log.info("Native query - fetching products with stock below: {}", threshold);
         return productRepository.findLowStockProducts(threshold);
     }
+
+
 
 
 }

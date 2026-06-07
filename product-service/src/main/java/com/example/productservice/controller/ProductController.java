@@ -1,7 +1,9 @@
 package com.example.productservice.controller;
+import jakarta.validation.Valid;
 
 import com.example.productservice.entity.Product;
 import com.example.productservice.service.ProductService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -21,7 +23,7 @@ public class ProductController {
 
     // POST /api/products
     @PostMapping
-    public ResponseEntity<Product> createProduct(@RequestBody Product product) {
+    public ResponseEntity<Product> createProduct(@Valid @RequestBody Product product) {
         log.info("POST /api/products");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(productService.createProduct(product));
@@ -77,7 +79,7 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<Product> updateProduct(
             @PathVariable Integer id,
-            @RequestBody Product product) {
+            @Valid @RequestBody Product product) {
         log.info("PUT /api/products/{}", id);
         return ResponseEntity.ok(productService.updateProduct(id, product));
     }

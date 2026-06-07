@@ -11,6 +11,7 @@ import com.example.cartservice.repository.CartRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import com.example.cartservice.exception.*;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -38,7 +39,7 @@ public class CartServiceImpl implements CartService {
     public Cart getCartById(Integer id) {
         log.info("Fetching cart with id: {}", id);
         return cartRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cart not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Cart not found with id: " + id));
     }
 
     @Override
@@ -53,7 +54,7 @@ public class CartServiceImpl implements CartService {
         if (product.getStock() < quantity) {
             log.error("Insufficient stock for productId: {}. Available: {}, Requested: {}",
                     productId, product.getStock(), quantity);
-            throw new RuntimeException(
+            throw new InsufficientStockException(
                     "Insufficient stock. Available: " + product.getStock() +
                             ", Requested: " + quantity);
         }
@@ -125,7 +126,7 @@ public class CartServiceImpl implements CartService {
         if (!stockAvailable) {
             log.error("Insufficient stock — available: {}, requested: {}",
                     product.getStock(), quantity);
-            throw new RuntimeException(
+            throw new InsufficientStockException(
                     "Insufficient stock. Available: " + product.getStock() +
                             ", Requested: " + quantity);
         }

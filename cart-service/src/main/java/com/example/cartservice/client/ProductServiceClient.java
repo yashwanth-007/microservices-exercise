@@ -7,6 +7,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import com.example.cartservice.exception.ProductServiceException;
+import com.example.cartservice.exception.ResourceNotFoundException;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -23,10 +25,10 @@ public class ProductServiceClient {
             return fetchProduct(productId);
         } catch (WebClientResponseException.NotFound e) {
             log.error("Product not found with id: {}", productId);
-            throw new RuntimeException("Product not found with id: " + productId);
+            throw new ResourceNotFoundException("Product not found with id: " + productId);
         } catch (Exception e) {
             log.error("Error calling product-service: {}", e.getMessage(), e);
-            throw new RuntimeException("Product service unavailable", e);
+            throw new ProductServiceException("Product service unavailable", e);
         }
     }
 
