@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { selectCartCount } from './features/cart/cartSelectors';
 import ProductListPage from './pages/ProductListPage';
+import ProductPaginatedPage     from './pages/ProductPaginatedPage';   // NEW
 import AddProductPage  from './pages/AddProductPage';
 import CartPage        from './pages/CartPage';
 import GlobalFeedback  from './components/GlobalFeedback';
@@ -14,6 +15,7 @@ function App() {
             <GlobalFeedback />
             <nav style={styles.nav}>
                 <Link style={styles.link} to="/">Products</Link>
+                <Link style={styles.link} to="/paginated">Paginated</Link>
                 <Link style={styles.link} to="/add-product">Add Product</Link>
                 <Link style={styles.link} to="/cart">
                     🛒 Cart
@@ -25,6 +27,7 @@ function App() {
 
             <Routes>
                 <Route path="/"            element={<ProductListPage />} />
+                <Route path="/paginated"   element={<ProductPaginatedPage />} />
                 <Route path="/add-product" element={<AddProductPage />} />
                 <Route path="/cart"        element={<CartPage />} />
             </Routes>

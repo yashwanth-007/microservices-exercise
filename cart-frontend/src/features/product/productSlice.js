@@ -4,7 +4,7 @@ import { productService } from '../../services/productService';
 // ─── Async Thunks ────────────────────────────────────────────────
 
 export const fetchProducts = createAsyncThunk(
-    'product/fetchAll',
+    'products/fetchAll',
     async (_, { rejectWithValue }) => {
         try {
             const response = await productService.getAll();
@@ -17,8 +17,22 @@ export const fetchProducts = createAsyncThunk(
     }
 );
 
+export const fetchProductsPaginated = createAsyncThunk(
+    'products/fetchPaginated',
+    async ({ page, size, sortBy }, { rejectWithValue }) => {
+        try {
+            const response = await productService.getPaginated(page, size, sortBy);
+            return response.data;
+        } catch (err) {
+            return rejectWithValue(
+                err.response?.data?.message || 'Failed to fetch paginated products'
+            );
+        }
+    }
+);
+
 export const createProduct = createAsyncThunk(
-    'product/create',
+    'products/create',
     async (product, { rejectWithValue }) => {
         try {
             const response = await productService.create(product);
@@ -34,7 +48,7 @@ export const createProduct = createAsyncThunk(
 );
 
 export const deleteProduct = createAsyncThunk(
-    'product/delete',
+    'products/delete',
     async (id, { rejectWithValue }) => {
         try {
             await productService.delete(id);
@@ -50,12 +64,22 @@ export const deleteProduct = createAsyncThunk(
 // ─── Slice ───────────────────────────────────────────────────────
 
 const productSlice = createSlice({
-    name: 'product',
+    name: 'products',
     initialState: {
         items:   [],
         loading: false,
         error:   null,
         success: false,
+
+        // pagination state
+        paginated: {
+            content:       [],
+            totalPages:    0,
+            totalElements: 0,
+            currentPage:   0,
+            pageSize:      5,
+            sortBy:        'id',
+        },
     },
     reducers: {
         // reset success/error flags between actions
@@ -63,10 +87,21 @@ const productSlice = createSlice({
             state.error   = null;
             state.success = false;
         },
+        // update page controls without re-fetching
+        setPage(state, action) {
+            state.paginated.currentPage = action.payload;
+        },
+        setPageSize(state, action) {
+            state.paginated.pageSize  = action.payload;
+            state.paginated.currentPage = 0; // reset to first page
+        },
+        setSortBy(state, action) {
+            state.paginated.sortBy      = action.payload;
+            state.paginated.currentPage = 0;
+        },
     },
     extraReducers: (builder) => {
         builder
-
             // ── fetchProducts ──────────────────────────
             .addCase(fetchProducts.pending, (state) => {
                 state.loading = true;
@@ -77,6 +112,22 @@ const productSlice = createSlice({
                 state.items   = action.payload;
             })
             .addCase(fetchProducts.rejected, (state, action) => {
+                state.loading = false;
+                state.error   = action.payload;
+            })
+
+            // ── fetchProductsPaginated ─────────────────
+            .addCase(fetchProductsPaginated.pending, (state) => {
+                state.loading = true;
+                state.error   = null;
+            })
+            .addCase(fetchProductsPaginated.fulfilled, (state, action) => {
+                state.loading              = false;
+                state.paginated.content    = action.payload.content;
+                state.paginated.totalPages = action.payload.totalPages;
+                state.paginated.totalElements = action.payload.totalElements;
+            })
+            .addCase(fetchProductsPaginated.rejected, (state, action) => {
                 state.loading = false;
                 state.error   = action.payload;
             })
@@ -114,5 +165,5 @@ const productSlice = createSlice({
     },
 });
 
-export const { clearStatus } = productSlice.actions;
+export const { clearStatus, setPage, setPageSize, setSortBy } = productSlice.actions;
 export default productSlice.reducer;

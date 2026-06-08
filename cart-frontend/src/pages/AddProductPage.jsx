@@ -43,7 +43,12 @@ function AddProductPage() {
         return null;
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = (e) => {
+        if (e) {
+            if (typeof e.preventDefault === 'function') {
+                e.preventDefault();
+            }
+        }
         const validationError = validate();
         if (validationError) { setLocalError(validationError); return; }
         dispatch(createProduct({
@@ -70,7 +75,7 @@ function AddProductPage() {
                 onDismiss={() => dispatch(clearStatus())}
             />
 
-            <div style={styles.form}>
+            <form style={styles.form} onSubmit={handleSubmit}>
                 <label style={styles.label}>Product Name</label>
                 <input
                     style={styles.input}
@@ -85,6 +90,7 @@ function AddProductPage() {
                     style={styles.input}
                     name="price"
                     type="number"
+                    step="0.01"
                     placeholder="e.g. 999.99"
                     value={form.price}
                     onChange={handleChange}
@@ -102,11 +108,11 @@ function AddProductPage() {
 
                 <button
                     style={loading ? styles.btnDisabled : styles.btn}
-                    onClick={handleSubmit}
+                    type="submit"
                     disabled={loading}>
                     {loading ? 'Creating...' : 'Create Product'}
                 </button>
-            </div>
+            </form>
         </div>
     );
 }
