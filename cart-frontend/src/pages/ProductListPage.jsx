@@ -6,7 +6,8 @@ import {
     selectProductLoading,
     selectProductError,
 } from '../features/product/productSelectors';
-import ProductTable from '../components/ProductTable';
+import ProductTable  from '../components/ProductTable';
+import ErrorMessage  from '../components/ErrorMessage';   // NEW
 
 function ProductListPage() {
     const dispatch = useDispatch();
@@ -18,12 +19,15 @@ function ProductListPage() {
         dispatch(fetchProducts());
     }, [dispatch]);
 
-    if (loading) return <p style={styles.info}>Loading products...</p>;
-    if (error)   return <p style={styles.error}>{error}</p>;
+    // Spinner handled globally — no local loading check needed
+    if (loading) return null;
 
     return (
         <div style={styles.container}>
             <h2>Products</h2>
+
+            <ErrorMessage message={error} />    {/* NEW */}
+
             {products.length === 0
                 ? <p style={styles.info}>No products found.</p>
                 : <ProductTable products={products} />
@@ -35,7 +39,6 @@ function ProductListPage() {
 const styles = {
     container: { padding: '2rem' },
     info:      { color: '#555' },
-    error:     { color: 'red' },
 };
 
 export default ProductListPage;

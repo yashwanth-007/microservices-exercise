@@ -6,6 +6,8 @@ import {
     selectProductError,
     selectProductSuccess,
 } from '../features/product/productSelectors';
+import ErrorMessage   from '../components/ErrorMessage';    // NEW
+import SuccessMessage from '../components/SuccessMessage';  // NEW
 
 const initialForm = { name: '', price: '', stock: '' };
 
@@ -15,20 +17,15 @@ function AddProductPage() {
     const error    = useSelector(selectProductError);
     const success  = useSelector(selectProductSuccess);
 
-    const [form, setForm]           = useState(initialForm);
+    const [form, setForm]             = useState(initialForm);
     const [localError, setLocalError] = useState(null);
 
-    // clear Redux status flags when component unmounts
     useEffect(() => {
         return () => dispatch(clearStatus());
     }, [dispatch]);
 
-    // reset form on successful creation
     useEffect(() => {
-        if (success) {
-            setForm(initialForm);
-            // We don't need to manually setSuccess(true) here as it comes from Redux
-        }
+        if (success) setForm(initialForm);
     }, [success]);
 
     const handleChange = (e) => {
@@ -46,15 +43,9 @@ function AddProductPage() {
         return null;
     };
 
-    const handleSubmit = (e) => {
-        if (e) {
-            if (typeof e.preventDefault === 'function') {
-                e.preventDefault();
-            }
-        }
+    const handleSubmit = () => {
         const validationError = validate();
         if (validationError) { setLocalError(validationError); return; }
-
         dispatch(createProduct({
             name:  form.name,
             price: Number(form.price),
@@ -66,11 +57,20 @@ function AddProductPage() {
         <div style={styles.container}>
             <h2>Add New Product</h2>
 
-            {localError && <p style={styles.error}>{localError}</p>}
-            {error      && <p style={styles.error}>{error}</p>}
-            {success    && <p style={styles.success}>Product created successfully!</p>}
+            {/* Local validation error */}
+            <ErrorMessage message={localError}
+                          onDismiss={() => setLocalError(null)} />
 
-            <form style={styles.form} onSubmit={handleSubmit}>
+            {/* Redux/API error */}
+            <ErrorMessage message={error} />
+
+            {/* Success */}
+            <SuccessMessage
+                message={success ? 'Product created successfully!' : null}
+                onDismiss={() => dispatch(clearStatus())}
+            />
+
+            <div style={styles.form}>
                 <label style={styles.label}>Product Name</label>
                 <input
                     style={styles.input}
@@ -85,7 +85,6 @@ function AddProductPage() {
                     style={styles.input}
                     name="price"
                     type="number"
-                    step="0.01"
                     placeholder="e.g. 999.99"
                     value={form.price}
                     onChange={handleChange}
@@ -103,11 +102,11 @@ function AddProductPage() {
 
                 <button
                     style={loading ? styles.btnDisabled : styles.btn}
-                    type="submit"
+                    onClick={handleSubmit}
                     disabled={loading}>
                     {loading ? 'Creating...' : 'Create Product'}
                 </button>
-            </form>
+            </div>
         </div>
     );
 }
@@ -123,8 +122,6 @@ const styles = {
         fontSize: '1rem' },
     btnDisabled: { padding: '10px 20px', backgroundColor: '#aaa', color: '#fff',
         border: 'none', borderRadius: '4px', fontSize: '1rem' },
-    error:       { color: 'red', fontWeight: 'bold' },
-    success:     { color: 'green', fontWeight: 'bold' },
 };
 
 export default AddProductPage;
