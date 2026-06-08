@@ -4,6 +4,7 @@ import usePagination     from '../hooks/usePagination';
 import Pagination        from '../components/Pagination';
 import ErrorMessage      from '../components/ErrorMessage';
 
+import { Link } from 'react-router-dom';
 function ProductPaginatedPage() {
     const dispatch = useDispatch();
 
@@ -38,7 +39,7 @@ function ProductPaginatedPage() {
         <div style={styles.container}>
             <div style={styles.header}>
                 <h2 style={styles.title}>Products (Paginated)</h2>
-                <a href="/add-product" style={styles.addLink}>+ Add Product</a>
+                <Link to="/add-product" style={styles.addLink}>+ Add Product</Link>
             </div>
 
             {content.length === 0 ? (
@@ -63,7 +64,7 @@ function ProductPaginatedPage() {
                                 <td style={styles.td}>{product.id}</td>
                                 <td style={styles.td}>{product.name}</td>
                                 <td style={styles.td}>
-                                    {product.price.toFixed(2)}
+                                    {product.price != null ? product.price.toFixed(2) : '0.00'}
                                 </td>
                                 <td style={styles.td}>{product.stock}</td>
                                 <td style={styles.td}>

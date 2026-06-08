@@ -8,6 +8,7 @@ import {
 } from '../features/product/productSelectors';
 import ErrorMessage   from '../components/ErrorMessage';    // NEW
 import SuccessMessage from '../components/SuccessMessage';  // NEW
+import { useNavigate } from 'react-router-dom';   // NEW
 
 const initialForm = { name: '', price: '', stock: '' };
 
@@ -16,6 +17,7 @@ function AddProductPage() {
     const loading  = useSelector(selectProductLoading);
     const error    = useSelector(selectProductError);
     const success  = useSelector(selectProductSuccess);
+    const navigate = useNavigate();
 
     const [form, setForm]             = useState(initialForm);
     const [localError, setLocalError] = useState(null);
@@ -25,8 +27,13 @@ function AddProductPage() {
     }, [dispatch]);
 
     useEffect(() => {
-        if (success) setForm(initialForm);
-    }, [success]);
+        if (success) {
+            setForm(initialForm);
+            // Redirect to products list after 1.5s
+            const timer = setTimeout(() => navigate('/'), 1500);
+            return () => clearTimeout(timer);
+        }
+    }, [success, navigate]);
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });

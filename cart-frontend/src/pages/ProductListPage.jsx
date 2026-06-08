@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
 import { fetchProducts } from '../features/product/productSlice';
 import {
     selectAllProducts,
@@ -43,7 +44,7 @@ function ProductListPage() {
         <div style={styles.container}>
             <div style={styles.header}>
                 <h2 style={styles.title}>Products</h2>
-                <a href="/add-product" style={styles.addLink}>+ Add Product</a>
+                <Link to="/add-product" style={styles.addLink}>+ Add Product</Link>
             </div>
 
             <ErrorMessage message={error} />
