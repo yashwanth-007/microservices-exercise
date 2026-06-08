@@ -1,44 +1,118 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios'; // Ensure axios is imported [cite: 225]
+import { productService } from '../../services/productService';
 
-// 1. Export the Async Thunk as a named export [cite: 272]
+// ─── Async Thunks ────────────────────────────────────────────────
+
 export const fetchProducts = createAsyncThunk(
-    'product/fetchProducts',
+    'product/fetchAll',
     async (_, { rejectWithValue }) => {
         try {
-            // Points directly to your Product Service backend running on port 8081
-            const response = await axios.get('http://localhost:8081/api/products');
+            const response = await productService.getAll();
             return response.data;
-        } catch (error) {
-            return rejectWithValue(error.response?.data || 'Failed to fetch database products');
+        } catch (err) {
+            return rejectWithValue(
+                err.response?.data?.message || 'Failed to fetch products'
+            );
         }
     }
 );
 
+export const createProduct = createAsyncThunk(
+    'product/create',
+    async (product, { rejectWithValue }) => {
+        try {
+            const response = await productService.create(product);
+            return response.data;
+        } catch (err) {
+            return rejectWithValue(
+                err.response?.data?.message ||
+                err.response?.data?.name ||
+                'Failed to create product'
+            );
+        }
+    }
+);
+
+export const deleteProduct = createAsyncThunk(
+    'product/delete',
+    async (id, { rejectWithValue }) => {
+        try {
+            await productService.delete(id);
+            return id; // return id so reducer can remove it from state
+        } catch (err) {
+            return rejectWithValue(
+                err.response?.data?.message || 'Failed to delete product'
+            );
+        }
+    }
+);
+
+// ─── Slice ───────────────────────────────────────────────────────
+
 const productSlice = createSlice({
     name: 'product',
     initialState: {
-        list: [], // Matches our table looping structure [cite: 262]
+        items:   [],
         loading: false,
-        error: null,
+        error:   null,
+        success: false,
     },
-    reducers: {},
+    reducers: {
+        // reset success/error flags between actions
+        clearStatus(state) {
+            state.error   = null;
+            state.success = false;
+        },
+    },
     extraReducers: (builder) => {
         builder
+
+            // ── fetchProducts ──────────────────────────
             .addCase(fetchProducts.pending, (state) => {
                 state.loading = true;
-                state.error = null;
+                state.error   = null;
             })
             .addCase(fetchProducts.fulfilled, (state, action) => {
                 state.loading = false;
-                state.list = Array.isArray(action.payload) ? action.payload : [];
+                state.items   = action.payload;
             })
             .addCase(fetchProducts.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.payload || 'An error occurred';
+                state.error   = action.payload;
+            })
+
+            // ── createProduct ──────────────────────────
+            .addCase(createProduct.pending, (state) => {
+                state.loading = true;
+                state.error   = null;
+                state.success = false;
+            })
+            .addCase(createProduct.fulfilled, (state, action) => {
+                state.loading = false;
+                state.success = true;
+                state.items.push(action.payload); // add new product to store
+            })
+            .addCase(createProduct.rejected, (state, action) => {
+                state.loading = false;
+                state.error   = action.payload;
+            })
+
+            // ── deleteProduct ──────────────────────────
+            .addCase(deleteProduct.pending, (state) => {
+                state.loading = true;
+                state.error   = null;
+            })
+            .addCase(deleteProduct.fulfilled, (state, action) => {
+                state.loading = false;
+                // remove deleted product from store by id
+                state.items = state.items.filter(p => p.id !== action.payload);
+            })
+            .addCase(deleteProduct.rejected, (state, action) => {
+                state.loading = false;
+                state.error   = action.payload;
             });
     },
 });
 
-// 2. Export the reducer as the DEFAULT export
+export const { clearStatus } = productSlice.actions;
 export default productSlice.reducer;

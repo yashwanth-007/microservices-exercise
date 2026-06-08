@@ -1,15 +1,12 @@
-import { productService } from '../services/productService';
+import { useDispatch } from 'react-redux';
+import { deleteProduct } from '../features/product/productSlice';
 
-function ProductTable({ products, onRefresh }) {
+function ProductTable({ products }) {
+    const dispatch = useDispatch();
 
     const handleDelete = async (id) => {
         if (!window.confirm('Delete this product?')) return;
-        try {
-            await productService.delete(id);
-            onRefresh();
-        } catch {
-            alert('Failed to delete product.');
-        }
+        dispatch(deleteProduct(id));
     };
 
     return (
@@ -28,7 +25,7 @@ function ProductTable({ products, onRefresh }) {
                 <tr key={product.id} style={styles.tr}>
                     <td style={styles.td}>{product.id}</td>
                     <td style={styles.td}>{product.name}</td>
-                    <td style={styles.td}>{product.price.toFixed(2)}</td>
+                    <td style={styles.td}>{product.price != null ? product.price.toFixed(2) : '0.00'}</td>
                     <td style={styles.td}>{product.stock}</td>
                     <td style={styles.td}>
                         <button
@@ -46,8 +43,8 @@ function ProductTable({ products, onRefresh }) {
 
 const styles = {
     table:     { width: '100%', borderCollapse: 'collapse', marginTop: '1rem' },
-    th:        { border: '1px solid #ddd', padding: '10px', backgroundColor: '#f4f4f4',
-        textAlign: 'left' },
+    th:        { border: '1px solid #ddd', padding: '10px',
+        backgroundColor: '#f4f4f4', textAlign: 'left' },
     tr:        { borderBottom: '1px solid #eee' },
     td:        { border: '1px solid #ddd', padding: '10px' },
     deleteBtn: { backgroundColor: '#e74c3c', color: '#fff', border: 'none',

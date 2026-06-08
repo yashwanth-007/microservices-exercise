@@ -1,28 +1,22 @@
-import { useEffect, useState } from 'react';
-import { productService } from '../services/productService';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchProducts } from '../features/product/productSlice';
+import {
+    selectAllProducts,
+    selectProductLoading,
+    selectProductError,
+} from '../features/product/productSelectors';
 import ProductTable from '../components/ProductTable';
 
 function ProductListPage() {
-    const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-
-    const fetchProducts = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const response = await productService.getAll();
-            setProducts(response.data);
-        } catch (err) {
-            setError('Failed to fetch products. Is the backend running?');
-        } finally {
-            setLoading(false);
-        }
-    };
+    const dispatch = useDispatch();
+    const products = useSelector(selectAllProducts);
+    const loading  = useSelector(selectProductLoading);
+    const error    = useSelector(selectProductError);
 
     useEffect(() => {
-        fetchProducts();
-    }, []);
+        dispatch(fetchProducts());
+    }, [dispatch]);
 
     if (loading) return <p style={styles.info}>Loading products...</p>;
     if (error)   return <p style={styles.error}>{error}</p>;
@@ -32,7 +26,7 @@ function ProductListPage() {
             <h2>Products</h2>
             {products.length === 0
                 ? <p style={styles.info}>No products found.</p>
-                : <ProductTable products={products} onRefresh={fetchProducts} />
+                : <ProductTable products={products} />
             }
         </div>
     );
