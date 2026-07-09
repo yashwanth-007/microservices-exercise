@@ -28,6 +28,16 @@ public class ProductController {
     // POST /api/products
     @PostMapping
     public ResponseEntity<Product> createProduct(@Valid @RequestBody Product product) {
+        // Optional debug pause: set -Ddebug.pause.controller=true to enable a short sleep
+        if (Boolean.getBoolean("debug.pause.controller")) {
+            log.info("Debug pause enabled in createProduct - sleeping 60s to allow debugger attach");
+            try {
+                Thread.sleep(60000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
         log.info("POST /api/products");
         Product created = productService.createProduct(product);
         log.info("Created product id={}", created.getId());
